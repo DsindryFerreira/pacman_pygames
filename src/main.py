@@ -33,13 +33,13 @@ def main():
                 rodando = False
             elif evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_LEFT:
-                    jogo.pacman.mover("esquerda")
+                    jogo.pacman.mover("esquerda", jogo.labirinto)
                 elif evento.key == pygame.K_RIGHT:
-                    jogo.pacman.mover("direita")
+                    jogo.pacman.mover("direita", jogo.labirinto)
                 elif evento.key == pygame.K_UP:
-                    jogo.pacman.mover("cima")
+                    jogo.pacman.mover("cima", jogo.labirinto)
                 elif evento.key == pygame.K_DOWN:
-                    jogo.pacman.mover("baixo")
+                    jogo.pacman.mover("baixo", jogo.labirinto)
 
         try:
             jogo.atualizar()
