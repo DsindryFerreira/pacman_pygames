@@ -19,27 +19,31 @@ class Jogo:
     """
 
     def __init__(self):
-        self.numero_fase = 1
-        fase = self.carregar_fase(self.numero_fase)
+        self._pontuacao = 0
+        self._vidas = VIDAS_INICIAIS
+        self.recorde = self.carregar_recorde()
+        self.contador = 0
+
+        self.iniciar_fase(1)
+
+    def iniciar_fase(self, numero):
+        self.numero_fase = numero
+        fase = self.carregar_fase(numero)
         self.labirinto = fase["LABIRINTO"]
 
-        self.pacman = Pacman(1,1)
+        linha_pacman, coluna_pacman = fase["POSICAO_PACMAN"]
+        self.posicao_inicial_pacman = (linha_pacman, coluna_pacman)
+        self.pacman = Pacman(linha_pacman, coluna_pacman)
+
         self.pellets = self.criar_pellets()
         self.super_pellets = self.criar_super_pellets()
         self.pellets_vida = self.criar_pellets_vida()
-        self._pontuacao = 0
-        self._vidas = VIDAS_INICIAIS
-
-        self.recorde = self.carregar_recorde()
 
         self.fantasmas = [
             FantasmaAleatorio(5, 7, COR_FANTASMA_ALEATORIO),
             FantasmaPerseguidor(1, 8, COR_FANTASMA_PERSEGUIDOR),
             FantasmaParado(6, 9, COR_FANTASMA_PARADO)
         ]
-
-        self.contador = 0
-
 
     @property
     def pontuacao(self):
@@ -133,7 +137,7 @@ class Jogo:
 
     def perde_vida(self):
         self._vidas -= 1
-        self.pacman.linha, self.pacman.coluna = 1, 1
+        self.pacman.linha, self.pacman.coluna = self.posicao_inicial_pacman
         if self._vidas == 0:
             raise SemVidasError("O jogador perdeu todas as vidas!")
 
