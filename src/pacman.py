@@ -1,5 +1,5 @@
 import pygame
-from constantes import TAMANHO_CELULA, COR_AMARELO, LINHAS, COLUNAS, LABIRINTO
+from constantes import TAMANHO_CELULA, COR_AMARELO
 from utilitario import eh_parede
 
 class Pacman:
@@ -17,7 +17,7 @@ class Pacman:
         pygame.draw.circle(tela, COR_AMARELO, (centro_x, centro_y), TAMANHO_CELULA // 4)
 
 
-    def mover(self, direcao):
+    def mover(self, direcao, labirinto):
         delta = {
             "cima": (0, -1),
             "baixo": (0, 1),
@@ -29,7 +29,7 @@ class Pacman:
         nova_linha = self.linha + d_linha
         nova_coluna = self.coluna + d_coluna
 
-        if not eh_parede(nova_linha, nova_coluna):
+        if not eh_parede(labirinto, nova_linha, nova_coluna):
             self.linha = nova_linha
             self.coluna = nova_coluna 
 

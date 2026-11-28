@@ -1,3 +1,7 @@
+import json 
+from pathlib import Path
+
+PASTA_MAP = Path(__file__).parent.parent / "map"
 
 RAIO_PACMAN = 15
 VELOCIDADE_PACMAN = 1
@@ -37,4 +41,4 @@ PONTOS_POR_SUPER_PELLETS = 50
 
 VIDAS_INICIAIS = 3
 
-ARQUIVO_RECORDE = "../map/recorde.json"
+ARQUIVO_RECORDE = PASTA_MAP / "recorde.json"
