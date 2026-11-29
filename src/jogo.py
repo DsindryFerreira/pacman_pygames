@@ -8,6 +8,12 @@ from pacman import Pacman
 from constantes import ARQUIVO_RECORDE, COR_FANTASMA_PERSEGUIDOR, COR_VERMELHO, TAMANHO_CELULA, COR_AZUL, COR_BRANCO, PONTOS_POR_PELLETS, COR_VERDE, PONTOS_POR_SUPER_PELLETS, VIDAS_INICIAIS, COR_FANTASMA_ALEATORIO, COR_FANTASMA_PARADO, PASTA_MAP, ALTURA_PLACAR
 import random
 
+TIPOS_FANTASMA = {
+    "aleatorio": (FantasmaAleatorio, COR_FANTASMA_ALEATORIO),
+    "perseguidor": (FantasmaPerseguidor, COR_FANTASMA_PERSEGUIDOR),
+    "parado": (FantasmaParado, COR_FANTASMA_PARADO),
+}
+
 class SemVidasError(Exception):
     """Exceção personalizada lançada quando o jogador perde todas as vidas"""
 
@@ -39,11 +45,11 @@ class Jogo:
         self.super_pellets = self.criar_super_pellets()
         self.pellets_vida = self.criar_pellets_vida()
 
-        self.fantasmas = [
-            FantasmaAleatorio(5, 7, COR_FANTASMA_ALEATORIO),
-            FantasmaPerseguidor(1, 8, COR_FANTASMA_PERSEGUIDOR),
-            FantasmaParado(6, 9, COR_FANTASMA_PARADO)
-        ]
+        self.fantasmas = []
+        for dados in fase.get("FANTASMAS", []):
+            classe, cor = TIPOS_FANTASMA[dados["TIPO"]]
+            linha, coluna = dados["POSICAO"]
+            self.fantasmas.append(classe(linha, coluna, cor))
 
     @property
     def pontuacao(self):
@@ -78,7 +84,7 @@ class Jogo:
 
         for fantasma in self.fantasmas:
             if fantasma.posicao() == self.pacman.posicao():
-                fantasma.linha, fantasma.coluna = 1, 8
+                fantasma.voltar_ao_inicio()
                 self.perde_vida()
 
     def desenhar_labirinto(self, tela):
