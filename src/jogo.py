@@ -7,12 +7,23 @@ from fantasma_parado import FantasmaParado
 from pacman import Pacman
 from constantes import ARQUIVO_RECORDE, COR_FANTASMA_PERSEGUIDOR, COR_VERMELHO, TAMANHO_CELULA, COR_AZUL, COR_BRANCO, PONTOS_POR_PELLETS, COR_VERDE, PONTOS_POR_SUPER_PELLETS, VIDAS_INICIAIS, COR_FANTASMA_ALEATORIO, COR_FANTASMA_PARADO, PASTA_MAP, ALTURA_PLACAR
 import random
+import math
 
 TIPOS_FANTASMA = {
     "aleatorio": (FantasmaAleatorio, COR_FANTASMA_ALEATORIO),
     "perseguidor": (FantasmaPerseguidor, COR_FANTASMA_PERSEGUIDOR),
     "parado": (FantasmaParado, COR_FANTASMA_PARADO),
 }
+
+FORMATO_CORACAO = [
+        "01100110",
+        "11111111",
+        "11111111",
+        "11111111",
+        "01111110", 
+        "00111100",
+        "00011000"
+] 
 
 class SemVidasError(Exception):
     """Exceção personalizada lançada quando o jogador perde todas as vidas"""
@@ -141,10 +152,20 @@ class Jogo:
             pygame.draw.circle(tela, COR_VERDE, (centro_x, centro_y), TAMANHO_CELULA // 6)
 
     def desenha_pellets_vida(self, tela):
+    
         for linha, coluna in self.pellets_vida:
-            centro_x = coluna * TAMANHO_CELULA + TAMANHO_CELULA // 2
-            centro_y = linha * TAMANHO_CELULA + TAMANHO_CELULA // 2
-            pygame.draw.circle(tela, COR_VERMELHO, (centro_x, centro_y), TAMANHO_CELULA // 6)
+            px = max(2, int((TAMANHO_CELULA * 0.55) // 8))
+            inicio_x = coluna * TAMANHO_CELULA + (TAMANHO_CELULA - px * 8) // 2
+            inicio_y = linha * TAMANHO_CELULA + (TAMANHO_CELULA - px * 7) // 2
+            
+            for l_idx, row in enumerate(FORMATO_CORACAO):
+                for c_idx, char in enumerate(row):
+                    if char == "1":
+                        pygame.draw.rect(
+                            tela, 
+                            COR_VERMELHO, 
+                            (inicio_x + c_idx * px, inicio_y + l_idx * px, px, px)
+                        )
 
     def perde_vida(self):
         self._vidas -= 1
