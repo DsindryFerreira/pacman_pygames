@@ -5,8 +5,14 @@ from fantasma_aleatorio import FantasmaAleatorio
 from fantasma_perseguidor import FantasmaPerseguidor
 from fantasma_parado import FantasmaParado
 from pacman import Pacman
-from constantes import ARQUIVO_RECORDE, COR_FANTASMA_PERSEGUIDOR, COR_VERMELHO, TAMANHO_CELULA, COR_AZUL, COR_BRANCO, PONTOS_POR_PELLETS, COR_VERDE, PONTOS_POR_SUPER_PELLETS, VIDAS_INICIAIS, COR_FANTASMA_ALEATORIO, COR_FANTASMA_PARADO, PASTA_MAP
+from constantes import ARQUIVO_RECORDE, COR_FANTASMA_PERSEGUIDOR, COR_VERMELHO, TAMANHO_CELULA, COR_AZUL, COR_BRANCO, PONTOS_POR_PELLETS, COR_VERDE, PONTOS_POR_SUPER_PELLETS, VIDAS_INICIAIS, COR_FANTASMA_ALEATORIO, COR_FANTASMA_PARADO, PASTA_MAP, ALTURA_PLACAR
 import random
+
+TIPOS_FANTASMA = {
+    "aleatorio": (FantasmaAleatorio, COR_FANTASMA_ALEATORIO),
+    "perseguidor": (FantasmaPerseguidor, COR_FANTASMA_PERSEGUIDOR),
+    "parado": (FantasmaParado, COR_FANTASMA_PARADO),
+}
 
 class SemVidasError(Exception):
     """Exceção personalizada lançada quando o jogador perde todas as vidas"""
@@ -19,27 +25,31 @@ class Jogo:
     """
 
     def __init__(self):
-        self.numero_fase = 1
-        fase = self.carregar_fase(self.numero_fase)
+        self._pontuacao = 0
+        self._vidas = VIDAS_INICIAIS
+        self.recorde = self.carregar_recorde()
+        self.contador = 0
+
+        self.iniciar_fase(1)
+
+    def iniciar_fase(self, numero):
+        self.numero_fase = numero
+        fase = self.carregar_fase(numero)
         self.labirinto = fase["LABIRINTO"]
 
-        self.pacman = Pacman(1,1)
+        linha_pacman, coluna_pacman = fase["POSICAO_PACMAN"]
+        self.posicao_inicial_pacman = (linha_pacman, coluna_pacman)
+        self.pacman = Pacman(linha_pacman, coluna_pacman)
+
         self.pellets = self.criar_pellets()
         self.super_pellets = self.criar_super_pellets()
         self.pellets_vida = self.criar_pellets_vida()
-        self._pontuacao = 0
-        self._vidas = VIDAS_INICIAIS
 
-        self.recorde = self.carregar_recorde()
-
-        self.fantasmas = [
-            FantasmaAleatorio(5, 7, COR_FANTASMA_ALEATORIO),
-            FantasmaPerseguidor(1, 8, COR_FANTASMA_PERSEGUIDOR),
-            FantasmaParado(6, 9, COR_FANTASMA_PARADO)
-        ]
-
-        self.contador = 0
-
+        self.fantasmas = []
+        for dados in fase.get("FANTASMAS", []):
+            classe, cor = TIPOS_FANTASMA[dados["TIPO"]]
+            linha, coluna = dados["POSICAO"]
+            self.fantasmas.append(classe(linha, coluna, cor))
 
     @property
     def pontuacao(self):
@@ -48,6 +58,11 @@ class Jogo:
     @property
     def vidas(self):
         return self._vidas
+
+    def tamanho_tela(self):
+        largura = len(self.labirinto[0]) * TAMANHO_CELULA
+        altura = len(self.labirinto) * TAMANHO_CELULA + ALTURA_PLACAR
+        return largura, altura
 
     def atualizar(self):
         posicao_atual = self.pacman.posicao()
@@ -69,7 +84,7 @@ class Jogo:
 
         for fantasma in self.fantasmas:
             if fantasma.posicao() == self.pacman.posicao():
-                fantasma.linha, fantasma.coluna = 1, 8
+                fantasma.voltar_ao_inicio()
                 self.perde_vida()
 
     def desenhar_labirinto(self, tela):
@@ -133,7 +148,7 @@ class Jogo:
 
     def perde_vida(self):
         self._vidas -= 1
-        self.pacman.linha, self.pacman.coluna = 1, 1
+        self.pacman.linha, self.pacman.coluna = self.posicao_inicial_pacman
         if self._vidas == 0:
             raise SemVidasError("O jogador perdeu todas as vidas!")
 
@@ -148,6 +163,11 @@ class Jogo:
                 return(dados.get("recorde", 0))
         except FileNotFoundError:
             return 0
+
+    def existe_fase(self, numero):
+        with open(PASTA_MAP / "fases.json", "r", encoding="utf-8") as arquivo:
+            fases = json.load(arquivo)
+        return str(numero) in fases
 
     def carregar_fase(self, numero):
         with open(PASTA_MAP / "fases.json", "r", encoding="utf-8") as arquivo:
