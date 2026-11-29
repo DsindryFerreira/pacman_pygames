@@ -158,6 +158,11 @@ class Jogo:
         except FileNotFoundError:
             return 0
 
+    def existe_fase(self, numero):
+        with open(PASTA_MAP / "fases.json", "r", encoding="utf-8") as arquivo:
+            fases = json.load(arquivo)
+        return str(numero) in fases
+
     def carregar_fase(self, numero):
         with open(PASTA_MAP / "fases.json", "r", encoding="utf-8") as arquivo:
             fases = json.load(arquivo)

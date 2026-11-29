@@ -52,11 +52,16 @@ def main():
         desenhar(tela, jogo, fonte)
 
         if jogo.venceu():
-            print(f"Você venceu! Pontuação final {jogo.pontuacao}")
-            if jogo.pontuacao > jogo.recorde:
-                jogo.salvar_recorde()
-                print(f"Novo recorde salvo em {ARQUIVO_RECORDE}")
-            rodando = False
+            proxima = jogo.numero_fase + 1
+            if jogo.existe_fase(proxima):
+                jogo.iniciar_fase(proxima)
+                tela = pygame.display.set_mode(jogo.tamanho_tela())
+            else:
+                print(f"Você venceu! Pontuação final {jogo.pontuacao}")
+                if jogo.pontuacao > jogo.recorde:
+                    jogo.salvar_recorde()
+                    print(f"Novo recorde salvo em {ARQUIVO_RECORDE}")
+                rodando = False
 
         relogio.tick(FRAMES_DO_JOGO)
 
