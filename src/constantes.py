@@ -1,4 +1,3 @@
-import json 
 from pathlib import Path
 
 PASTA_MAP = Path(__file__).parent.parent / "map"
@@ -18,23 +17,9 @@ COR_FANTASMA_PARADO = (180, 17, 191)
 
 FRAMES_DO_JOGO = 60
 
-# 1 = PAREDE e 0 = ESPAÇO LIVRE
-LABIRINTO = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 0, 1],
-    [1, 0, 1, 0, 1, 0, 1, 1, 0, 1],
-    [1, 0, 1, 0, 0, 0, 1, 0, 0, 1],
-    [1, 0, 1, 1, 1, 1, 1, 0, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-]
+ALTURA_PLACAR = 40
 
 TAMANHO_CELULA = 40
-LINHAS = len(LABIRINTO)
-COLUNAS = len(LABIRINTO[0])
-
-LARGURA_TELA = COLUNAS * TAMANHO_CELULA
-ALTURA_TELA = LINHAS * TAMANHO_CELULA + 40
 
 PONTOS_POR_PELLETS = 10
 PONTOS_POR_SUPER_PELLETS = 50

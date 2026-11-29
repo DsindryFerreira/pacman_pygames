@@ -5,7 +5,7 @@ from fantasma_aleatorio import FantasmaAleatorio
 from fantasma_perseguidor import FantasmaPerseguidor
 from fantasma_parado import FantasmaParado
 from pacman import Pacman
-from constantes import ARQUIVO_RECORDE, COR_FANTASMA_PERSEGUIDOR, COR_VERMELHO, TAMANHO_CELULA, COR_AZUL, COR_BRANCO, PONTOS_POR_PELLETS, COR_VERDE, PONTOS_POR_SUPER_PELLETS, VIDAS_INICIAIS, COR_FANTASMA_ALEATORIO, COR_FANTASMA_PARADO, PASTA_MAP
+from constantes import ARQUIVO_RECORDE, COR_FANTASMA_PERSEGUIDOR, COR_VERMELHO, TAMANHO_CELULA, COR_AZUL, COR_BRANCO, PONTOS_POR_PELLETS, COR_VERDE, PONTOS_POR_SUPER_PELLETS, VIDAS_INICIAIS, COR_FANTASMA_ALEATORIO, COR_FANTASMA_PARADO, PASTA_MAP, ALTURA_PLACAR
 import random
 
 class SemVidasError(Exception):
@@ -52,6 +52,11 @@ class Jogo:
     @property
     def vidas(self):
         return self._vidas
+
+    def tamanho_tela(self):
+        largura = len(self.labirinto[0]) * TAMANHO_CELULA
+        altura = len(self.labirinto) * TAMANHO_CELULA + ALTURA_PLACAR
+        return largura, altura
 
     def atualizar(self):
         posicao_atual = self.pacman.posicao()

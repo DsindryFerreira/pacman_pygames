@@ -1,6 +1,6 @@
 import pygame
 
-from constantes import ALTURA_TELA, ARQUIVO_RECORDE, COR_PRETO, FRAMES_DO_JOGO, LARGURA_TELA, COR_BRANCO
+from constantes import ARQUIVO_RECORDE, COR_PRETO, FRAMES_DO_JOGO, COR_BRANCO
 from jogo import Jogo, SemVidasError
 
 def desenhar(tela, jogo, fonte):
@@ -13,18 +13,18 @@ def desenhar(tela, jogo, fonte):
     for fantasma in jogo.fantasmas:
         fantasma.desenhar(tela)
     texto = fonte.render(f"Pontos: {jogo.pontuacao:04d} Vidas: {jogo.vidas} Recorde: {jogo.recorde}",True, COR_BRANCO)
-    tela.blit(texto, (10, ALTURA_TELA - 32))
+    tela.blit(texto, (10, tela.get_height() - 32))
     pygame.display.flip()
 
 
 def main():
     pygame.init()
-    tela = pygame.display.set_mode((LARGURA_TELA, ALTURA_TELA))
+    jogo = Jogo()
+    tela = pygame.display.set_mode(jogo.tamanho_tela())
     pygame.display.set_caption("PACMAN")
     relogio = pygame.time.Clock()
     fonte = pygame.font.SysFont(None, 32)
 
-    jogo = Jogo()
     rodando = True
 
     while rodando:
